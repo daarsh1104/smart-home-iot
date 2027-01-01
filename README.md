@@ -41,3 +41,11 @@ See `docs/screenshots`.
 
 ## Contribution
 Individual project: firmware, backend, dashboard, Docker, CI and documentation.
+
+## Data flow
+The ESP32 reads the DHT22 every 3 seconds and publishes JSON over MQTT. The Flask backend subscribes, saves each reading in SQLite and serves the latest one. The dashboard requests it every 3 seconds.
+
+## Troubleshooting
+- Firmware files were committed empty: saved the code and committed a fix.
+- Backend files were missing on the Docker branch: restored them from `feature/dashboard`.
+- Port 8080 was already in use: moved the dashboard to port 8081.
