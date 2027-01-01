@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      MQTT_BROKER: ${MQTT_BROKER:-broker.hivemq.com}
+      MQTT_TOPIC: ${MQTT_TOPIC:-daarsh1104/smarthome/sensor}
+      DB_PATH: /data/readings.db
+    volumes:
+      - dbdata:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/latest')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build: ./web
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  dbdata:
