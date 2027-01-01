@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Smart Home Monitor</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 40px; }
+    .card { display: inline-block; padding: 20px 40px; margin: 10px;
+            border: 1px solid #ccc; border-radius: 10px; font-size: 32px; }
+  </style>
+</head>
+<body>
+  <h1>Smart Home Monitor (simulated data)</h1>
+  <div class="card">Temperature<br><b id="temp">--</b></div>
+  <div class="card">Humidity<br><b id="hum">--</b></div>
+  <h2 id="status">Waiting for data...</h2>
+  <p id="time"></p>
+  <script>
+    const el = id => document.getElementById(id);
+    async function update() {
+      try {
+        const res = await fetch("http://localhost:5000/api/latest");
+        const d = await res.json();
+        if (!d.time) return;
+        el("temp").textContent = d.temperature + " °C";
+        el("hum").textContent = d.humidity + " %";
+        el("status").textContent = d.alert ? "⚠ HIGH TEMPERATURE" : "Normal";
+        el("status").style.color = d.alert ? "red" : "green";
+        el("time").textContent = "Last update: " + new Date(d.time).toLocaleTimeString();
+      } catch {
+        el("status").textContent = "Backend not reachable";
+      }
+    }
+    update();
+    setInterval(update, 3000);
+  </script>
+</body>
+</html>
